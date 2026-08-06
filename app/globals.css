@@ -136,6 +136,9 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -0.025em; }
 .gallery-item-7 { grid-column: span 3; grid-row: span 3; }
 .gallery-item-8 { grid-column: span 4; grid-row: span 3; }
 .gallery-item-9 { grid-column: span 5; grid-row: span 3; }
+.gallery-item-10 { grid-column: span 4; grid-row: span 3; }
+.gallery-item-11 { grid-column: span 4; grid-row: span 3; }
+.gallery-item-12 { grid-column: span 4; grid-row: span 3; }
 
 .houses-section { display: grid; grid-template-columns: 1.1fr .9fr; min-height: 780px; background: #efe5d3; }
 .houses-visual { position: relative; min-height: 700px; padding: 7vw 0 7vw 7vw; }
@@ -252,9 +255,9 @@ footer > small { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.15
   .amenity:nth-child(even) { border-left: 1px solid rgba(21,53,61,.28); padding-left: 24px; }
   .split-heading { grid-template-columns: 1fr; gap: 24px; }
   .gallery-grid { grid-auto-rows: 100px; }
-  .gallery-item-1, .gallery-item-6, .gallery-item-9 { grid-column: span 7; }
-  .gallery-item-2, .gallery-item-5, .gallery-item-8 { grid-column: span 5; }
-  .gallery-item-3, .gallery-item-4, .gallery-item-7 { grid-column: span 6; }
+  .gallery-item-1, .gallery-item-6, .gallery-item-9, .gallery-item-12 { grid-column: span 7; }
+  .gallery-item-2, .gallery-item-5, .gallery-item-8, .gallery-item-11 { grid-column: span 5; }
+  .gallery-item-3, .gallery-item-4, .gallery-item-7, .gallery-item-10 { grid-column: span 6; }
   .houses-visual { min-height: 620px; padding-right: 4vw; }
   .houses-copy { padding-top: 20px; }
   .location-section { grid-template-columns: 1fr; }

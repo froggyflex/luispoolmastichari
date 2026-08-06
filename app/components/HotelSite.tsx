@@ -108,7 +108,7 @@ export default function HotelSite({ lang }: { lang: Language }) {
 
         <section id="pool" className="pool-section">
           <div className="pool-image-panel">
-            <img src="/media/hotel/pool-night.jpg" alt="Luis Pool illuminated after sunset" loading="lazy" />
+            <img src="/media/hotel/pool-day-main.jpg" alt="Luis Pool, children’s pool and sun terrace in daylight" loading="lazy" />
             <div className="vertical-caption">{t.pool.caption}</div>
           </div>
           <div className="pool-copy-panel">
