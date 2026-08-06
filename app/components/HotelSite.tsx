@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { copy, galleryImages, languages, type Language } from "../content";
+import { copy, galleryImages, languages, poolGalleryImages, roomGalleryImages, type Language } from "../content";
 
 const mapUrl = "https://www.google.com/maps/search/?api=1&query=Luis+Pool+Mastichari+Kos";
 const housesUrl = "https://houses.luispoolmastichari.com/";
@@ -31,6 +31,10 @@ export default function HotelSite({ lang }: { lang: Language }) {
   }, [lightbox]);
 
   const closeMenu = () => setMenuOpen(false);
+  const galleryChapters = [
+    { copy: t.gallery.chapters[0], images: poolGalleryImages, offset: 0 },
+    { copy: t.gallery.chapters[1], images: roomGalleryImages, offset: poolGalleryImages.length },
+  ];
 
   return (
     <div className="site-shell" lang={lang}>
@@ -136,12 +140,32 @@ export default function HotelSite({ lang }: { lang: Language }) {
             <h2>{t.gallery.title}</h2>
             <p>{t.gallery.body}</p>
           </div>
-          <div className="gallery-grid">
-            {galleryImages.map((image, index) => (
-              <button type="button" className={`gallery-item gallery-item-${index + 1}`} key={image.src} onClick={() => setLightbox(index)} aria-label={`${t.gallery.open}: ${image.alt}`}>
-                <img src={image.src} alt={image.alt} loading="lazy" />
-                <span aria-hidden="true">↗</span>
-              </button>
+          <div className="gallery-chapters">
+            {galleryChapters.map((chapter, chapterIndex) => (
+              <article className={`gallery-chapter${chapterIndex === 1 ? " gallery-chapter-reverse" : ""}`} key={chapter.copy.title}>
+                <header className="gallery-chapter-header">
+                  <div>
+                    <p className="eyebrow">{chapter.copy.label}</p>
+                    <h3>{chapter.copy.title}</h3>
+                  </div>
+                  <p>{chapter.copy.body}</p>
+                </header>
+                <div className="gallery-story">
+                  <button type="button" className="gallery-feature" onClick={() => setLightbox(chapter.offset)} aria-label={`${t.gallery.open}: ${chapter.images[0].alt}`}>
+                    <img src={chapter.images[0].src} alt={chapter.images[0].alt} loading="lazy" />
+                    <span className="gallery-expand" aria-hidden="true">↗</span>
+                    <span className="gallery-caption">{chapter.copy.caption}</span>
+                  </button>
+                  <div className="gallery-rail" aria-label={chapter.copy.title}>
+                    {chapter.images.slice(1).map((image, index) => (
+                      <button type="button" className="gallery-thumb" key={image.src} onClick={() => setLightbox(chapter.offset + index + 1)} aria-label={`${t.gallery.open}: ${image.alt}`}>
+                        <img src={image.src} alt={image.alt} loading="lazy" />
+                        <span aria-hidden="true">{String(index + 2).padStart(2, "0")}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         </section>

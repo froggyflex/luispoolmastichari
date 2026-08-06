@@ -17,7 +17,16 @@ export type SiteCopy = {
   }[];
   pool: { eyebrow: string; title: string; body: string; points: string[]; caption: string };
   amenities: { eyebrow: string; title: string; items: string[] };
-  gallery: { eyebrow: string; title: string; body: string; open: string; close: string; previous: string; next: string };
+  gallery: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    chapters: { label: string; title: string; body: string; caption: string }[];
+    open: string;
+    close: string;
+    previous: string;
+    next: string;
+  };
   houses: { eyebrow: string; title: string; body: string; points: string[]; button: string };
   location: { eyebrow: string; title: string; body: string; distances: [string, string][]; map: string };
   story: { eyebrow: string; title: string; body: string; signature: string };
@@ -67,7 +76,16 @@ export const copy: Record<Language, SiteCopy> = {
       caption: "Poolside days in Mastichari",
     },
     amenities: { eyebrow: "Everything you need", title: "Simple comforts, thoughtfully covered", items: ["Free Wi-Fi", "Equipped kitchen", "Kettle & fridge", "Air conditioning on request", "Private balcony", "Satellite TV", "Safety deposit box", "Hairdryer", "Daily cleaning", "Free parking", "Airport transfer on request", "Breakfast on request"] },
-    gallery: { eyebrow: "A closer look", title: "Your stay, from sunrise to pool lights", body: "Explore the pool, studios, apartments and shared spaces, and picture your days in Mastichari.", open: "Open photo", close: "Close gallery", previous: "Previous photo", next: "Next photo" },
+    gallery: {
+      eyebrow: "A closer look",
+      title: "See how a day at Luis Pool unfolds",
+      body: "A guided look at the two parts of your stay: relaxed hours around the pool and the practical comfort of your own space.",
+      chapters: [
+        { label: "Chapter 01 · Pool & outdoor living", title: "From the first swim to sunset", body: "Begin beside the water, settle under a parasol and move between the sun terrace, snack bar and pool as the day slows down.", caption: "The pool, sun terrace and evening atmosphere" },
+        { label: "Chapter 02 · Studios & rooms", title: "Simple spaces made for easy stays", body: "Step inside the sleeping, living and kitchen areas, with private balconies and the essentials for a comfortable self-catering holiday.", caption: "Rooms, studios and practical details" },
+      ],
+      open: "Open photo", close: "Close gallery", previous: "Previous photo", next: "Next photo",
+    },
     houses: { eyebrow: "More ways to stay", title: "Discover Luis Pool Houses", body: "Prefer a private holiday house? Explore whitewashed, stone-detailed homes with modern interiors, private outdoor spaces and the same direct local welcome.", points: ["Private outdoor areas", "Modern self-catering interiors", "Near the Luis Pool setting"], button: "Preview the Houses website" },
     location: { eyebrow: "Mastichari, Kos", title: "Beach days and village evenings, close at hand", body: "Mastichari is a friendly fishing village known for sandy beaches, harbour tavernas and beautiful sunsets. Ferries, local excursions and island day trips are easy to arrange from here.", distances: [["Mastichari Beach", "350 m"], ["Taxi station", "350 m"], ["Kos Airport", "5 km"], ["Lido Waterpark", "6 km"], ["Antimachia Castle", "8 km"], ["Dolphin Bay", "2.2 km"]], map: "Find Luis Pool on the map" },
     story: { eyebrow: "Hosted by Nikos & Paola", title: "A family welcome since 2003", body: "Luis Pool began with its pool and snack bar in 2003, followed by Luis Pool Family in 2012. Today the same family spirit shapes every stay: friendly help, local knowledge and a direct conversation from your first enquiry.", signature: "We speak Greek, Italian and English." },
@@ -105,7 +123,16 @@ export const copy: Record<Language, SiteCopy> = {
     ],
     pool: { eyebrow: "Il cuore di Luis Pool", title: "Mattine lente. Pomeriggi al sole. Cena vicino all’acqua.", body: "Inizia con la colazione, rinfrescati in piscina, trova un lettino tranquillo e fermati per un drink o una cena rilassata. Lo snack bar è il cuore sociale della struttura, con il team sempre vicino.", points: ["Piscina aperta ogni giorno 08:30–19:00", "Snack bar dalle 08:30 fino a sera", "Colazione e lavanderia su richiesta", "Sapori greci e internazionali"], caption: "Giornate a bordo piscina a Mastichari" },
     amenities: { eyebrow: "Tutto ciò che serve", title: "Comfort semplici, curati con attenzione", items: ["Wi-Fi gratuito", "Cucina attrezzata", "Bollitore e frigorifero", "Aria condizionata su richiesta", "Balcone privato", "TV satellitare", "Cassaforte", "Asciugacapelli", "Pulizia quotidiana", "Parcheggio gratuito", "Transfer aeroportuale su richiesta", "Colazione su richiesta"] },
-    gallery: { eyebrow: "Uno sguardo più da vicino", title: "Dal risveglio alle luci della piscina", body: "Scopri la piscina, i monolocali, gli appartamenti e gli spazi comuni, e immagina le tue giornate a Mastichari.", open: "Apri foto", close: "Chiudi galleria", previous: "Foto precedente", next: "Foto successiva" },
+    gallery: {
+      eyebrow: "Uno sguardo più da vicino",
+      title: "Scopri come scorre una giornata al Luis Pool",
+      body: "Un percorso attraverso i due momenti del soggiorno: il relax intorno alla piscina e la comodità pratica del proprio spazio.",
+      chapters: [
+        { label: "Capitolo 01 · Piscina e spazi esterni", title: "Dal primo bagno fino al tramonto", body: "Inizia vicino all’acqua, rilassati sotto l’ombrellone e passa dalla terrazza allo snack bar mentre la giornata rallenta.", caption: "La piscina, la terrazza solarium e l’atmosfera serale" },
+        { label: "Capitolo 02 · Monolocali e camere", title: "Spazi semplici per un soggiorno comodo", body: "Scopri le zone notte, giorno e cucina, con balconi privati e tutto il necessario per una vacanza indipendente.", caption: "Camere, monolocali e dettagli pratici" },
+      ],
+      open: "Apri foto", close: "Chiudi galleria", previous: "Foto precedente", next: "Foto successiva",
+    },
     houses: { eyebrow: "Altri modi di soggiornare", title: "Scopri Luis Pool Houses", body: "Preferisci una casa vacanze privata? Scopri abitazioni bianche con dettagli in pietra, interni moderni, spazi esterni privati e la stessa accoglienza locale.", points: ["Spazi esterni privati", "Interni moderni con cucina", "Vicino a Luis Pool"], button: "Anteprima del sito Houses" },
     location: { eyebrow: "Mastichari, Kos", title: "Spiaggia e serate in paese, tutto vicino", body: "Mastichari è un accogliente villaggio di pescatori, noto per le spiagge sabbiose, le taverne del porto e i bellissimi tramonti. Da qui è facile organizzare traghetti ed escursioni.", distances: [["Spiaggia di Mastichari", "350 m"], ["Stazione taxi", "350 m"], ["Aeroporto di Kos", "5 km"], ["Lido Waterpark", "6 km"], ["Castello di Antimachia", "8 km"], ["Dolphin Bay", "2,2 km"]], map: "Trova Luis Pool sulla mappa" },
     story: { eyebrow: "Nikos e Paola vi danno il benvenuto", title: "Ospitalità familiare dal 2003", body: "Luis Pool nasce nel 2003 con la piscina e lo snack bar; nel 2012 arriva Luis Pool Family. Oggi lo stesso spirito familiare accompagna ogni soggiorno: disponibilità, consigli locali e contatto diretto fin dalla prima richiesta.", signature: "Parliamo greco, italiano e inglese." },
@@ -143,7 +170,16 @@ export const copy: Record<Language, SiteCopy> = {
     ],
     pool: { eyebrow: "Das Herz von Luis Pool", title: "Ruhige Morgen. Sonnige Nachmittage. Abendessen am Wasser.", body: "Beginnen Sie mit dem Frühstück, erfrischen Sie sich im Pool, finden Sie eine ruhige Sonnenliege und bleiben Sie auf einen Drink oder ein entspanntes Abendessen. Die Snackbar ist der gesellige Mittelpunkt der Anlage.", points: ["Pool täglich 08:30–19:00 Uhr", "Snackbar ab 08:30 Uhr bis spät", "Frühstück und Wäscheservice auf Anfrage", "Griechische und internationale Küche"], caption: "Pooltage in Mastichari" },
     amenities: { eyebrow: "Alles, was Sie brauchen", title: "Einfacher Komfort, aufmerksam gestaltet", items: ["Kostenloses WLAN", "Ausgestattete Küche", "Wasserkocher & Kühlschrank", "Klimaanlage auf Anfrage", "Privater Balkon", "Satelliten-TV", "Safe", "Haartrockner", "Tägliche Reinigung", "Kostenloses Parken", "Flughafentransfer auf Anfrage", "Frühstück auf Anfrage"] },
-    gallery: { eyebrow: "Ein genauerer Blick", title: "Vom Aufwachen bis zu den Poollichtern", body: "Entdecken Sie den Pool, die Studios, Apartments und Gemeinschaftsbereiche und stellen Sie sich Ihre Urlaubstage in Mastichari vor.", open: "Foto öffnen", close: "Galerie schließen", previous: "Vorheriges Foto", next: "Nächstes Foto" },
+    gallery: {
+      eyebrow: "Ein genauerer Blick",
+      title: "So fühlt sich ein Tag im Luis Pool an",
+      body: "Ein geführter Blick auf die zwei Seiten Ihres Aufenthalts: entspannte Stunden am Pool und der praktische Komfort Ihres eigenen Bereichs.",
+      chapters: [
+        { label: "Kapitel 01 · Pool & Außenbereich", title: "Vom ersten Bad bis zum Sonnenuntergang", body: "Starten Sie am Wasser, entspannen Sie unter einem Sonnenschirm und genießen Sie Sonnenterrasse, Snackbar und Pool bis in den Abend.", caption: "Pool, Sonnenterrasse und Abendstimmung" },
+        { label: "Kapitel 02 · Studios & Zimmer", title: "Unkomplizierte Räume für erholsame Tage", body: "Entdecken Sie Schlaf-, Wohn- und Küchenbereiche mit privaten Balkonen und allem Nötigen für einen angenehmen Selbstversorgerurlaub.", caption: "Zimmer, Studios und praktische Details" },
+      ],
+      open: "Foto öffnen", close: "Galerie schließen", previous: "Vorheriges Foto", next: "Nächstes Foto",
+    },
     houses: { eyebrow: "Noch mehr Möglichkeiten", title: "Entdecken Sie die Luis Pool Houses", body: "Sie wünschen sich ein privates Ferienhaus? Entdecken Sie weiß getünchte Häuser mit Natursteindetails, modernen Innenräumen, privaten Außenbereichen und derselben persönlichen Betreuung.", points: ["Private Außenbereiche", "Moderne Innenräume zur Selbstversorgung", "Nahe der Luis-Pool-Anlage"], button: "Vorschau der Houses-Website" },
     location: { eyebrow: "Mastichari, Kos", title: "Strandtage und Dorfabende ganz in der Nähe", body: "Mastichari ist ein freundliches Fischerdorf, bekannt für Sandstrände, Hafentavernen und wunderschöne Sonnenuntergänge. Fähren und Inselausflüge lassen sich von hier aus leicht organisieren.", distances: [["Strand von Mastichari", "350 m"], ["Taxistand", "350 m"], ["Flughafen Kos", "5 km"], ["Lido Waterpark", "6 km"], ["Burg Antimachia", "8 km"], ["Dolphin Bay", "2,2 km"]], map: "Luis Pool auf der Karte finden" },
     story: { eyebrow: "Gastgeber Nikos & Paola", title: "Familiengastfreundschaft seit 2003", body: "Luis Pool begann 2003 mit Pool und Snackbar, 2012 folgte Luis Pool Family. Bis heute prägt derselbe Familiengeist jeden Aufenthalt: freundliche Hilfe, lokale Tipps und direkter Kontakt von der ersten Anfrage an.", signature: "Wir sprechen Griechisch, Italienisch und Englisch." },
@@ -164,17 +200,24 @@ export const copy: Record<Language, SiteCopy> = {
   },
 };
 
-export const galleryImages = [
-  { src: "/media/hotel/pool-day-main.jpg", alt: "Luis Pool and children’s pool in daylight" },
-  { src: "/media/hotel/pool-aerial.jpg", alt: "Aerial view across the full Luis Pool area" },
-  { src: "/media/hotel/studio-wide.jpg", alt: "Bright self-catering studio" },
-  { src: "/media/hotel/pool-night.jpg", alt: "Luis Pool illuminated at night" },
-  { src: "/media/hotel/double-room.jpg", alt: "Comfortable double room" },
-  { src: "/media/hotel/pool-blue-hour.jpg", alt: "Pool lights at blue hour" },
-  { src: "/media/hotel/twin-room.jpg", alt: "Twin room with balcony" },
-  { src: "/media/hotel/bathroom.jpg", alt: "Private bathroom" },
-  { src: "/media/hotel/pool-front.jpg", alt: "Sunbeds and parasols across the pool" },
-  { src: "/media/hotel/pool-sunbed-view.jpg", alt: "Sunny pool view from the sunbeds" },
-  { src: "/media/hotel/pool-sunset.jpg", alt: "Luis Pool at sunset" },
-  { src: "/media/hotel/pool-walkway.jpg", alt: "Walkway opening onto the pool area" },
+export const poolGalleryImages = [
+  { src: "/media/hotel/gallery-pool-day.jpg", alt: "Luis Pool and the children’s pool in daylight" },
+  { src: "/media/hotel/gallery-pool-edge.jpg", alt: "Sun loungers beside the pool" },
+  { src: "/media/hotel/gallery-pool-lounge.jpg", alt: "Relaxed seating on the pool terrace" },
+  { src: "/media/hotel/gallery-pool-sunbeds.jpg", alt: "Poolside sunbeds beneath parasols" },
+  { src: "/media/hotel/gallery-pool-bar.jpg", alt: "A table at the Luis Pool snack bar" },
+  { src: "/media/hotel/gallery-pool-sunset.jpg", alt: "Sunset reflected across Luis Pool" },
+  { src: "/media/hotel/gallery-pool-night.jpg", alt: "Luis Pool illuminated at night" },
 ] as const;
+
+export const roomGalleryImages = [
+  { src: "/media/hotel/gallery-room-living.jpg", alt: "Studio living area opening onto a balcony" },
+  { src: "/media/hotel/gallery-room-double.jpg", alt: "Comfortable double bedroom" },
+  { src: "/media/hotel/gallery-room-kitchen.jpg", alt: "Dining table and equipped kitchenette" },
+  { src: "/media/hotel/gallery-room-balcony.jpg", alt: "Bright studio with balcony doors" },
+  { src: "/media/hotel/gallery-room-welcome.jpg", alt: "Fresh towels and flowers prepared on the bed" },
+  { src: "/media/hotel/gallery-room-bathroom.jpg", alt: "Private bathroom with shower" },
+  { src: "/media/hotel/gallery-room-studio.jpg", alt: "Self-catering studio with kitchenette" },
+] as const;
+
+export const galleryImages = [...poolGalleryImages, ...roomGalleryImages] as const;
