@@ -211,7 +211,7 @@ export const poolGalleryImages = [
 ] as const;
 
 export const roomGalleryImages = [
-  { src: "/media/hotel/gallery-room-living.jpg", alt: "Studio living area opening onto a balcony" },
+  { src: "/media/hotel/gallery-room-living.jpg", alt: "Bright twin studio with balcony and kitchenette" },
   { src: "/media/hotel/gallery-room-double.jpg", alt: "Comfortable double bedroom" },
   { src: "/media/hotel/gallery-room-kitchen.jpg", alt: "Dining table and equipped kitchenette" },
   { src: "/media/hotel/gallery-room-balcony.jpg", alt: "Bright studio with balcony doors" },
