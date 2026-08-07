@@ -41,6 +41,9 @@ export type SiteCopy = {
     options: string[];
     placeholder: string;
     send: string;
+    sending: string;
+    success: string;
+    error: string;
     alternative: string;
   };
   footer: string;
@@ -100,6 +103,9 @@ export const copy: Record<Language, SiteCopy> = {
       options: ["No preference", "Luis Pool Studios", "Luis Pool Family", "Luis Pool Houses"],
       placeholder: "Tell us who is travelling and anything that would help us recommend the right stay.",
       send: "Send availability request",
+      sending: "Sending request…",
+      success: "Thank you. Your availability request has been sent to Nikos and Paola.",
+      error: "We could not send your request. Please try again or email info@luispool.gr directly.",
       alternative: "Prefer email? Write directly to",
     },
     footer: "Family-run stays in Mastichari, Kos.",
@@ -147,6 +153,9 @@ export const copy: Record<Language, SiteCopy> = {
       options: ["Nessuna preferenza", "Luis Pool Studios", "Luis Pool Family", "Luis Pool Houses"],
       placeholder: "Dicci chi viaggia con te e ciò che può aiutarci a consigliare la soluzione giusta.",
       send: "Invia richiesta di disponibilità",
+      sending: "Invio della richiesta…",
+      success: "Grazie. La tua richiesta di disponibilità è stata inviata a Nikos e Paola.",
+      error: "Non è stato possibile inviare la richiesta. Riprova oppure scrivi direttamente a info@luispool.gr.",
       alternative: "Preferisci l’email? Scrivi direttamente a",
     },
     footer: "Ospitalità familiare a Mastichari, Kos.",
@@ -194,6 +203,9 @@ export const copy: Record<Language, SiteCopy> = {
       options: ["Keine Präferenz", "Luis Pool Studios", "Luis Pool Family", "Luis Pool Houses"],
       placeholder: "Teilen Sie uns mit, wer mitreist und was uns bei der Empfehlung helfen kann.",
       send: "Verfügbarkeit anfragen",
+      sending: "Anfrage wird gesendet…",
+      success: "Vielen Dank. Ihre Verfügbarkeitsanfrage wurde an Nikos und Paola gesendet.",
+      error: "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie direkt an info@luispool.gr.",
       alternative: "Lieber per E-Mail? Schreiben Sie direkt an",
     },
     footer: "Familiengeführte Unterkünfte in Mastichari, Kos.",
@@ -211,7 +223,7 @@ export const poolGalleryImages = [
 ] as const;
 
 export const roomGalleryImages = [
-  { src: "/media/hotel/gallery-room-living.jpg", alt: "Bright twin studio with balcony and kitchenette" },
+  { src: "/media/hotel/gallery-room-studio-wide-1800.jpg", alt: "Bright twin studio with balcony and kitchenette" },
   { src: "/media/hotel/gallery-room-double.jpg", alt: "Comfortable double bedroom" },
   { src: "/media/hotel/gallery-room-kitchen.jpg", alt: "Dining table and equipped kitchenette" },
   { src: "/media/hotel/gallery-room-balcony.jpg", alt: "Bright studio with balcony doors" },
