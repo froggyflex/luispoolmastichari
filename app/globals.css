@@ -193,10 +193,8 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -0.025em; }
 .consent { display: flex; align-items: flex-start; gap: 10px; margin: 28px 0; color: rgba(21,53,61,.72); font-size: .76rem; }
 .consent input { margin-top: 4px; accent-color: var(--coral); }
 .submit-button { width: 100%; }
-.submit-button:disabled { cursor: wait; opacity: .7; transform: none; box-shadow: none; }
 .form-status { margin: 18px 0 0; padding: 13px 16px; border: 1px solid var(--line); text-align: center; font-size: .8rem; }
 .form-status.success { background: rgba(88,184,188,.13); color: var(--ink); }
-.form-status.error { background: rgba(223,112,79,.1); border-color: rgba(223,112,79,.35); color: var(--coral-dark); }
 .email-alternative { margin: 20px 0 0; text-align: center; color: rgba(21,53,61,.62); font-size: .78rem; }
 .email-alternative a { border-bottom: 1px solid currentColor; font-weight: 700; }
 .honey-field { position: absolute !important; left: -9999px !important; }

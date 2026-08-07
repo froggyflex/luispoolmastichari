@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { copy, galleryImages, languages, poolGalleryImages, roomGalleryImages, type Language } from "../content";
 
 const mapUrl = "https://www.google.com/maps/search/?api=1&query=Luis+Pool+Mastichari+Kos";
@@ -10,10 +10,11 @@ export default function HotelSite({ lang }: { lang: Language }) {
   const t = copy[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [formSent, setFormSent] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    setFormSent(new URLSearchParams(window.location.search).get("sent") === "1");
   }, [lang]);
 
   useEffect(() => {
@@ -32,28 +33,6 @@ export default function HotelSite({ lang }: { lang: Language }) {
   }, [lightbox]);
 
   const closeMenu = () => setMenuOpen(false);
-  const submitAvailability = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setFormStatus("sending");
-
-    try {
-      const formData = new FormData(form);
-      formData.set("_url", window.location.href);
-      const payload = Object.fromEntries(formData.entries());
-      const response = await fetch("https://formsubmit.co/ajax/info@luispool.gr", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json() as { success?: boolean | string };
-      if (!response.ok || (result.success !== true && result.success !== "true")) throw new Error("Submission failed");
-      form.reset();
-      setFormStatus("success");
-    } catch {
-      setFormStatus("error");
-    }
-  };
   const galleryChapters = [
     { copy: t.gallery.chapters[0], images: poolGalleryImages, offset: 0 },
     { copy: t.gallery.chapters[1], images: roomGalleryImages, offset: poolGalleryImages.length },
@@ -249,7 +228,7 @@ export default function HotelSite({ lang }: { lang: Language }) {
             <div className="contact-image"><img src="/media/hotel/pool-sunset.jpg" alt="Sunset over Luis Pool" loading="lazy" /></div>
           </div>
 
-          <form className="contact-form" action="https://formsubmit.co/info@luispool.gr" method="POST" onSubmit={submitAvailability}>
+          <form className="contact-form" action="https://formsubmit.co/info@luispool.gr" method="POST">
             <input type="hidden" name="_subject" value="Luis Pool website availability request" />
             <input type="hidden" name="_template" value="table" />
             <input type="hidden" name="_captcha" value="false" />
@@ -268,9 +247,8 @@ export default function HotelSite({ lang }: { lang: Language }) {
               <label className="full"><span>{t.contact.fields.message}</span><textarea name="message" rows={5} placeholder={t.contact.placeholder} /></label>
             </div>
             <label className="consent"><input type="checkbox" name="privacy_consent" value="yes" required /><span>{t.contact.fields.consent}</span></label>
-            <button className="button button-coral submit-button" type="submit" disabled={formStatus === "sending"}>{formStatus === "sending" ? t.contact.sending : t.contact.send}<span aria-hidden="true">→</span></button>
-            {formStatus === "success" && <p className="form-status success" role="status">{t.contact.success}</p>}
-            {formStatus === "error" && <p className="form-status error" role="alert">{t.contact.error}</p>}
+            <button className="button button-coral submit-button" type="submit">{t.contact.send}<span aria-hidden="true">→</span></button>
+            {formSent && <p className="form-status success" role="status">{t.contact.success}</p>}
             <p className="email-alternative">{t.contact.alternative} <a href="mailto:info@luispool.gr">info@luispool.gr</a></p>
           </form>
         </section>
