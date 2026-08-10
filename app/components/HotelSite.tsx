@@ -233,8 +233,8 @@ export default function HotelSite({ lang }: { lang: Language }) {
             <input type="hidden" name="_subject" value="Luis Pool website availability request" />
             <input type="hidden" name="_template" value="table" />
             <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="_url" value={`https://luis-pool-mastichari.andreadikos.chatgpt.site/${lang}#contact`} />
-            <input type="hidden" name="_next" value={`https://luis-pool-mastichari.andreadikos.chatgpt.site/${lang}?sent=1#contact`} />
+            <input type="hidden" name="_url" value={`https://luispoolmastichari.com/${lang}#contact`} />
+            <input type="hidden" name="_next" value={`https://luispoolmastichari.com/${lang}?sent=1#contact`} />
             <input className="honey-field" type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
             <div className="form-grid">
