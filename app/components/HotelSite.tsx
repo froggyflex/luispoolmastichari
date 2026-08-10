@@ -10,11 +10,12 @@ export default function HotelSite({ lang }: { lang: Language }) {
   const t = copy[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [formSent, setFormSent] = useState(false);
+  const [formSent] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("sent") === "1",
+  );
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    setFormSent(new URLSearchParams(window.location.search).get("sent") === "1");
   }, [lang]);
 
   useEffect(() => {
