@@ -4,7 +4,7 @@ export type Language = (typeof languages)[number];
 export type SiteCopy = {
   langName: string;
   skip: string;
-  nav: { stay: string; pool: string; gallery: string; houses: string; location: string; contact: string };
+  nav: { stay: string; pool: string; menu: string; gallery: string; houses: string; location: string; contact: string };
   common: { availability: string; explore: string; learnMore: string; email: string; map: string };
   hero: { eyebrow: string; title: string; body: string; note: string; stats: [string, string][] };
   intro: { eyebrow: string; title: string; body: string };
@@ -51,7 +51,7 @@ export const copy: Record<Language, SiteCopy> = {
   en: {
     langName: "English",
     skip: "Skip to content",
-    nav: { stay: "Stay", pool: "Pool & bar", gallery: "Gallery", houses: "Houses", location: "Location", contact: "Contact" },
+    nav: { stay: "Stay", pool: "Pool & bar", menu: "Menu", gallery: "Gallery", houses: "Houses", location: "Location", contact: "Contact" },
     common: { availability: "Request availability", explore: "Explore your stay", learnMore: "Discover more", email: "Email us", map: "Open in Google Maps" },
     hero: {
       eyebrow: "Family-run stays in Mastichari, Kos",
@@ -109,7 +109,7 @@ export const copy: Record<Language, SiteCopy> = {
   it: {
     langName: "Italiano",
     skip: "Vai al contenuto",
-    nav: { stay: "Soggiorno", pool: "Piscina e bar", gallery: "Galleria", houses: "Case", location: "Posizione", contact: "Contatti" },
+    nav: { stay: "Soggiorno", pool: "Piscina e bar", menu: "Menu", gallery: "Galleria", houses: "Case", location: "Posizione", contact: "Contatti" },
     common: { availability: "Richiedi disponibilità", explore: "Scopri il soggiorno", learnMore: "Scopri di più", email: "Scrivici", map: "Apri in Google Maps" },
     hero: {
       eyebrow: "Ospitalità familiare a Mastichari, Kos",
@@ -157,7 +157,7 @@ export const copy: Record<Language, SiteCopy> = {
   de: {
     langName: "Deutsch",
     skip: "Zum Inhalt springen",
-    nav: { stay: "Unterkünfte", pool: "Pool & Bar", gallery: "Galerie", houses: "Ferienhäuser", location: "Lage", contact: "Kontakt" },
+    nav: { stay: "Unterkünfte", pool: "Pool & Bar", menu: "Speisekarte", gallery: "Galerie", houses: "Ferienhäuser", location: "Lage", contact: "Kontakt" },
     common: { availability: "Verfügbarkeit anfragen", explore: "Unterkunft entdecken", learnMore: "Mehr entdecken", email: "E-Mail senden", map: "In Google Maps öffnen" },
     hero: {
       eyebrow: "Familiengeführte Unterkünfte in Mastichari, Kos",

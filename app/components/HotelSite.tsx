@@ -55,6 +55,7 @@ export default function HotelSite({ lang }: { lang: Language }) {
         <nav id="primary-navigation" className={menuOpen ? "main-nav open" : "main-nav"} aria-label="Primary navigation">
           <a href="#stay" onClick={closeMenu}>{t.nav.stay}</a>
           <a href="#pool" onClick={closeMenu}>{t.nav.pool}</a>
+          <a href={lang === "it" ? "/menu/italian" : "/menu"} onClick={closeMenu}>{t.nav.menu}</a>
           <a href="#gallery" onClick={closeMenu}>{t.nav.gallery}</a>
           <a href="#houses" onClick={closeMenu}>{t.nav.houses}</a>
           <a href="#location" onClick={closeMenu}>{t.nav.location}</a>
