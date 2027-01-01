@@ -2,6 +2,7 @@
   "name": "luis-pool-mastichari",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -9,7 +10,9 @@
     "dev": "vinext dev",
     "build": "vinext build",
     "start": "vinext start",
-    "test": "pnpm run build",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test:contact": "node --test tests/contact.test.mjs",
+    "test": "pnpm run typecheck && pnpm run test:contact && pnpm run build",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },
   "dependencies": {

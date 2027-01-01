@@ -30,5 +30,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function LanguagePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;
   if (!languages.includes(rawLang as Language)) notFound();
-  return <HotelSite lang={rawLang as Language} />;
+  return (
+    <>
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500;600&display=swap"
+        precedence="fonts"
+      />
+      <HotelSite lang={rawLang as Language} />
+    </>
+  );
 }
