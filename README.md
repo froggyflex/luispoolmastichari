@@ -8,7 +8,7 @@ Custom multilingual website for Luis Pool and Luis Pool Family in Mastichari, Ko
 - Italian: `/it`
 - German: `/de`
 
-All translated content is kept in `app/content.ts`. The page structure and interactions are in `app/components/HotelSite.tsx`, and the visual design is in `app/globals.css`.
+Shared translations and accommodation details live in `app/content.ts`. The homepage text and photo captions are in `app/island.ts`. The page starts in `app/components/HotelSite.tsx`, with homepage styles in `app/island.css` and menu styles in `app/globals.css`.
 
 ## Photos
 
@@ -16,16 +16,21 @@ Website-ready copies are in `public/media`. Original photographs remain in `imag
 
 ## Contact form
 
-Availability requests are sent to `info@luispool.gr` through FormSubmit. The first real submission triggers a one-time activation message to that inbox; the recipient must click the activation link before FormSubmit begins delivering enquiries.
+Availability requests go to `info@luispool.gr` through FormSubmit. Check that the inbox has completed FormSubmit activation before launch.
+
+The enhanced form waits up to 15 seconds for a positive JSON response. If the service is unreachable or the result is uncertain, it keeps the fields on screen and offers to open an email draft or copy the request. Guests still need to send that email. The page never retries a request automatically. Without JavaScript the native FormSubmit POST and direct email links remain available.
+
+Run `node --test tests/contact.test.mjs` to check the rendered form, redirects and contact links in all three languages. This test runs offline and does not send an enquiry. To preview the confirmation message, append `?sent=1#contact` to a language URL.
 
 ## Local development
 
-Requires Node.js 22 or newer and pnpm.
+Use Node.js 22.13 or later with the pnpm version pinned in `package.json`.
 
 ```bash
-pnpm install
+corepack enable
+pnpm install --frozen-lockfile
 pnpm dev
-pnpm build
+pnpm test
 ```
 
-The current WordPress site can stay online until this replacement is approved and the domain is switched.
+`pnpm test` runs TypeScript checks, the offline contact tests and the production Cloudflare build. Publishing to the existing site is a separate step.

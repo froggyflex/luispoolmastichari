@@ -1,278 +1,177 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { copy, galleryImages, languages, poolGalleryImages, roomGalleryImages, type Language } from "../content";
+import { useEffect, useRef, useState } from "react";
+import { copy, languages, type Language } from "../content";
+import { island } from "../island";
+import Availability from "./Availability";
+import { Gallery, Stays, Viewer } from "./HotelGallery";
+import { Icon, IconSheet } from "./Icons";
+import { Heading, PoolStory, useIslandMotion } from "./IslandMotion";
 
 const mapUrl = "https://www.google.com/maps/search/?api=1&query=Luis+Pool+Mastichari+Kos";
-const housesUrl = "https://houses.luispoolmastichari.com/";
+const moments = ["day", "dusk", "night"] as const;
+
+function Header({ lang }: { lang: Language }) {
+  const d = island[lang], t = copy[lang];
+  const [panel, setPanel] = useState<"menu" | "language" | null>(null);
+  const el = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!panel) return;
+    function dismiss(e: Event) {
+      if (!el.current?.contains(e.target as Node)) setPanel(null);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        el.current?.querySelector<HTMLButtonElement>("[aria-expanded=true]")?.focus();
+        setPanel(null);
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [panel]);
+  const close = () => setPanel(null);
+  return (
+    <header id="header" ref={el} className={panel === "menu" ? "open" : ""}>
+      <a href="#top" className="brand" onClick={close}><Icon name="mark" className="brand-icon" />Luis Pool</a>
+      <nav id="nav" aria-label="Navigation">
+        <a href="#stay" onClick={close}>{d.stays}</a>
+        <a href="#pool" onClick={close}>{t.nav.pool}</a>
+        <a href={lang === "it" ? "/menu/italian" : "/menu"}>{t.nav.menu}</a>
+        <a href="#gallery" onClick={close}>{t.nav.gallery}</a>
+        <a href="#location" onClick={close}>{t.nav.location}</a>
+        <a href="#contact" onClick={close}>{t.nav.contact}</a>
+      </nav>
+      <div className="tools">
+        <div className="languages">
+          <button type="button" id="language" aria-label={d.language} aria-expanded={panel === "language"}
+            aria-controls="lang-list" onClick={() => setPanel(panel === "language" ? null : "language")}>
+            {lang.toUpperCase()}<Icon name="chev" />
+          </button>
+          <div id="lang-list" hidden={panel !== "language"}>
+            {languages.map(code => (
+              <a key={code} href={"/" + code} hrefLang={code} lang={code} aria-current={lang === code ? "page" : undefined}>
+                {copy[code].langName}
+              </a>
+            ))}
+          </div>
+        </div>
+        <a className="pill primary" href="#contact" onClick={close}>
+          <Icon name="calendar" /><span>{d.plan}</span>
+        </a>
+        <button type="button" id="hamburger" aria-expanded={panel === "menu"} aria-controls="nav"
+          aria-label="Menu" onClick={() => setPanel(panel === "menu" ? null : "menu")}><i /><i /></button>
+      </div>
+    </header>
+  );
+}
 
 export default function HotelSite({ lang }: { lang: Language }) {
-  const t = copy[lang];
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<number | null>(null);
-  const [formSent] = useState(
-    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("sent") === "1",
-  );
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
-  useEffect(() => {
-    if (lightbox === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLightbox(null);
-      if (event.key === "ArrowLeft") setLightbox((current) => current === null ? null : (current - 1 + galleryImages.length) % galleryImages.length);
-      if (event.key === "ArrowRight") setLightbox((current) => current === null ? null : (current + 1) % galleryImages.length);
-    };
-    document.body.classList.add("modal-open");
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.classList.remove("modal-open");
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [lightbox]);
-
-  const closeMenu = () => setMenuOpen(false);
-  const galleryChapters = [
-    { copy: t.gallery.chapters[0], images: poolGalleryImages, offset: 0 },
-    { copy: t.gallery.chapters[1], images: roomGalleryImages, offset: poolGalleryImages.length },
-  ];
+  const t = copy[lang], d = island[lang];
+  const [moment, setMoment] = useState<typeof moments[number]>("dusk");
+  const [viewer, setViewer] = useState<number | null>(null);
+  const preferred = useRef<HTMLSelectElement>(null);
+  useIslandMotion(lang, moment);
+  const selectStay = (room: number) => {
+    if (preferred.current) preferred.current.selectedIndex = room + 1;
+  };
 
   return (
-    <div className="site-shell" lang={lang}>
-      <a className="skip-link" href="#main">{t.skip}</a>
-      <header className="site-header">
-        <a className="brand" href={`/${lang}#top`} aria-label="Luis Pool Mastichari home">
-          <span className="brand-mark">LP</span>
-          <span><strong>Luis Pool</strong><small>Mastichari · Kos</small></span>
-        </a>
-
-        <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>
-          <span className="sr-only">Menu</span><i /><i />
-        </button>
-
-        <nav id="primary-navigation" className={menuOpen ? "main-nav open" : "main-nav"} aria-label="Primary navigation">
-          <a href="#stay" onClick={closeMenu}>{t.nav.stay}</a>
-          <a href="#pool" onClick={closeMenu}>{t.nav.pool}</a>
-          <a href={lang === "it" ? "/menu/italian" : "/menu"} onClick={closeMenu}>{t.nav.menu}</a>
-          <a href="#gallery" onClick={closeMenu}>{t.nav.gallery}</a>
-          <a href="#houses" onClick={closeMenu}>{t.nav.houses}</a>
-          <a href="#location" onClick={closeMenu}>{t.nav.location}</a>
-          <a href="#contact" onClick={closeMenu}>{t.nav.contact}</a>
-        </nav>
-
-        <div className="header-tools">
-          <div className="language-switcher" aria-label="Language">
-            {languages.map((code) => <a key={code} href={`/${code}`} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>)}
-          </div>
-          <a className="button button-small" href="#contact">{t.common.availability}</a>
-        </div>
-      </header>
-
+    <div className="island" lang={lang}>
+      <IconSheet />
+      <a className="skip" href="#main">{t.skip}</a>
+      <Header lang={lang} />
       <main id="main">
         <section id="top" className="hero">
-          <img className="hero-image" src="/media/hotel/hero-hotel.jpg" alt="Luis Pool and balconies overlooking the pool" fetchPriority="high" />
-          <div className="hero-shade" />
-          <div className="hero-content">
-            <p className="eyebrow light">{t.hero.eyebrow}</p>
-            <h1>{t.hero.title}</h1>
-            <p className="hero-copy">{t.hero.body}</p>
-            <div className="hero-actions">
-              <a className="button button-coral" href="#contact">{t.common.availability}</a>
-              <a className="text-link light-link" href="#stay">{t.common.explore}<span aria-hidden="true">↓</span></a>
+          <div className="vista">
+            <div className={moment === "day" ? "scene show" : "scene"} data-scene="day">
+              <img src="/media/hotel/pool-sunbed-view.jpg" fetchPriority="low" alt="" />
             </div>
-            <p className="hero-note"><span aria-hidden="true">✦</span>{t.hero.note}</p>
-          </div>
-          <div className="hero-stats" aria-label="Quick facts">
-            {t.hero.stats.map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
-          </div>
-        </section>
-
-        <section id="stay" className="section intro-section">
-          <div className="section-heading centered">
-            <p className="eyebrow">{t.intro.eyebrow}</p>
-            <h2>{t.intro.title}</h2>
-            <p>{t.intro.body}</p>
-          </div>
-          <div className="stay-grid">
-            {t.stays.map((stay, index) => (
-              <article className="stay-card" key={stay.title}>
-                <div className="stay-image-wrap">
-                  <img src={stay.image} alt={stay.title} loading="lazy" />
-                  <span className="image-number">0{index + 1}</span>
-                </div>
-                <div className="stay-content">
-                  <p className="eyebrow">{stay.label}</p>
-                  <h3>{stay.title}</h3>
-                  <p>{stay.body}</p>
-                  <ul className="check-list">{stay.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-                  <a className="text-link" href="#contact">{t.common.availability}<span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="pool" className="pool-section">
-          <div className="pool-image-panel">
-            <img src="/media/hotel/pool-day-main.jpg" alt="Luis Pool, children’s pool and sun terrace in daylight" loading="lazy" />
-            <div className="vertical-caption">{t.pool.caption}</div>
-          </div>
-          <div className="pool-copy-panel">
-            <p className="eyebrow light">{t.pool.eyebrow}</p>
-            <h2>{t.pool.title}</h2>
-            <p>{t.pool.body}</p>
-            <ul className="detail-list">{t.pool.points.map((point) => <li key={point}><span aria-hidden="true">•</span>{point}</li>)}</ul>
-            <a className="text-link light-link" href="#gallery">{t.nav.gallery}<span aria-hidden="true">→</span></a>
-          </div>
-        </section>
-
-        <section className="section amenities-section">
-          <div className="section-heading split-heading">
-            <div><p className="eyebrow">{t.amenities.eyebrow}</p><h2>{t.amenities.title}</h2></div>
-            <p>{t.intro.body}</p>
-          </div>
-          <div className="amenities-grid">
-            {t.amenities.items.map((item, index) => <div className="amenity" key={item}><span>{String(index + 1).padStart(2, "0")}</span><p>{item}</p></div>)}
-          </div>
-        </section>
-
-        <section id="gallery" className="section gallery-section">
-          <div className="section-heading centered">
-            <p className="eyebrow">{t.gallery.eyebrow}</p>
-            <h2>{t.gallery.title}</h2>
-            <p>{t.gallery.body}</p>
-          </div>
-          <div className="gallery-chapters">
-            {galleryChapters.map((chapter, chapterIndex) => (
-              <article className={`gallery-chapter${chapterIndex === 1 ? " gallery-chapter-reverse" : ""}`} key={chapter.copy.title}>
-                <header className="gallery-chapter-header">
-                  <div>
-                    <p className="eyebrow">{chapter.copy.label}</p>
-                    <h3>{chapter.copy.title}</h3>
-                  </div>
-                  <p>{chapter.copy.body}</p>
-                </header>
-                <div className="gallery-story">
-                  <button type="button" className="gallery-feature" onClick={() => setLightbox(chapter.offset)} aria-label={`${t.gallery.open}: ${chapter.images[0].alt}`}>
-                    <img src={chapter.images[0].src} alt={chapter.images[0].alt} loading="lazy" />
-                    <span className="gallery-expand" aria-hidden="true">↗</span>
-                    <span className="gallery-caption">{chapter.copy.caption}</span>
-                  </button>
-                  <div className="gallery-rail" aria-label={chapter.copy.title}>
-                    {chapter.images.slice(1).map((image, index) => (
-                      <button type="button" className="gallery-thumb" key={image.src} onClick={() => setLightbox(chapter.offset + index + 1)} aria-label={`${t.gallery.open}: ${image.alt}`}>
-                        <img src={image.src} alt={image.alt} loading="lazy" />
-                        <span aria-hidden="true">{String(index + 2).padStart(2, "0")}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="houses" className="houses-section">
-          <div className="houses-visual">
-            <img className="houses-main" src="/media/houses/houses-exterior.jpg" alt="Whitewashed Luis Pool Houses with stone details" loading="lazy" />
-            <img className="houses-inset" src="/media/houses/houses-interior.jpg" alt="Modern interior of a Luis Pool House" loading="lazy" />
-          </div>
-          <div className="houses-copy">
-            <p className="eyebrow">{t.houses.eyebrow}</p>
-            <h2>{t.houses.title}</h2>
-            <p>{t.houses.body}</p>
-            <ul className="check-list">{t.houses.points.map((point) => <li key={point}>{point}</li>)}</ul>
-            <a className="button button-dark" href={housesUrl} target="_blank" rel="noreferrer">{t.houses.button}<span aria-hidden="true">↗</span></a>
-          </div>
-        </section>
-
-        <section id="location" className="section location-section">
-          <div className="location-copy">
-            <p className="eyebrow">{t.location.eyebrow}</p>
-            <h2>{t.location.title}</h2>
-            <p>{t.location.body}</p>
-            <a className="text-link" href={mapUrl} target="_blank" rel="noreferrer">{t.location.map}<span aria-hidden="true">↗</span></a>
-          </div>
-          <div className="distance-list">
-            {t.location.distances.map(([place, distance]) => <div key={place}><span>{place}</span><strong>{distance}</strong></div>)}
-          </div>
-          <figure className="location-image">
-            <img src="/media/hotel/antimachia-castle.jpg" alt="Antimachia Castle on Kos" loading="lazy" />
-            <figcaption>Antimachia · Kos</figcaption>
-          </figure>
-        </section>
-
-        <section className="story-section">
-          <div className="story-image"><img src="/media/hotel/welcome-detail.jpg" alt="A flower and fresh towels welcoming guests" loading="lazy" /></div>
-          <div className="story-copy">
-            <p className="eyebrow light">{t.story.eyebrow}</p>
-            <h2>{t.story.title}</h2>
-            <p>{t.story.body}</p>
-            <strong>{t.story.signature}</strong>
-          </div>
-        </section>
-
-        <section className="section info-section">
-          <div className="section-heading centered"><p className="eyebrow">{t.info.eyebrow}</p><h2>{t.info.title}</h2></div>
-          <div className="info-grid">
-            {t.info.cards.map((card, index) => <article key={card.title}><span>0{index + 1}</span><h3>{card.title}</h3><p>{card.body}</p></article>)}
-          </div>
-        </section>
-
-        <section id="contact" className="contact-section">
-          <div className="contact-intro">
-            <p className="eyebrow light">{t.contact.eyebrow}</p>
-            <h2>{t.contact.title}</h2>
-            <p>{t.contact.body}</p>
-            <div className="contact-badges"><span>✓ {t.contact.direct}</span><span>↗ {t.contact.reply}</span></div>
-            <div className="contact-image"><img src="/media/hotel/pool-sunset.jpg" alt="Sunset over Luis Pool" loading="lazy" /></div>
-          </div>
-
-          <form className="contact-form" action="https://formsubmit.co/info@luispool.gr" method="POST">
-            <input type="hidden" name="_subject" value="Luis Pool website availability request" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="_url" value={`https://luispoolmastichari.com/${lang}#contact`} />
-            <input type="hidden" name="_next" value={`https://luispoolmastichari.com/${lang}?sent=1#contact`} />
-            <input className="honey-field" type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-
-            <div className="form-grid">
-              <label><span>{t.contact.fields.name}</span><input name="name" autoComplete="name" required /></label>
-              <label><span>{t.contact.fields.email}</span><input type="email" name="email" autoComplete="email" required /></label>
-              <label className="full"><span>{t.contact.fields.phone}</span><input type="tel" name="phone" autoComplete="tel" /></label>
-              <label><span>{t.contact.fields.arrival}</span><input type="date" name="arrival" required /></label>
-              <label><span>{t.contact.fields.departure}</span><input type="date" name="departure" required /></label>
-              <label><span>{t.contact.fields.guests}</span><input type="number" name="guests" min="1" max="20" defaultValue="2" required /></label>
-              <label><span>{t.contact.fields.stay}</span><select name="preferred_stay">{t.contact.options.map((option) => <option key={option}>{option}</option>)}</select></label>
-              <label className="full"><span>{t.contact.fields.message}</span><textarea name="message" rows={5} placeholder={t.contact.placeholder} /></label>
+            <div className={moment === "dusk" ? "scene show" : "scene"} data-scene="dusk">
+              <img id="sunset" fetchPriority="high" src="/media/hotel/pool-sunset.jpg" alt="Mastichari" />
+              <canvas id="water" aria-hidden="true" />
             </div>
-            <label className="consent"><input type="checkbox" name="privacy_consent" value="yes" required /><span>{t.contact.fields.consent}</span></label>
-            <button className="button button-coral submit-button" type="submit">{t.contact.send}<span aria-hidden="true">→</span></button>
-            {formSent && <p className="form-status success" role="status">{t.contact.success}</p>}
-            <p className="email-alternative">{t.contact.alternative} <a href="mailto:info@luispool.gr">info@luispool.gr</a></p>
-          </form>
+            <div className={moment === "night" ? "scene show" : "scene"} data-scene="night">
+              <img src="/media/hotel/pool-night.jpg" fetchPriority="low" alt="" />
+            </div>
+          </div>
+          <div className="hero-title">
+            <p className="eyebrow ruled">{d.kos}</p>
+            <h1>Luis Pool <em>&amp; Family</em></h1>
+            <p className="hero-sub">{d.tagline}</p>
+          </div>
+          <div className="hero-utils">
+            <div className="moments">
+              <div className="clock" role="group" aria-label={d.scenes}>
+                {moments.map(key => <button key={key} type="button" aria-label={d[key]} title={d[key]}
+                  aria-pressed={moment === key} onClick={() => setMoment(key)}><Icon name={key} /></button>)}
+              </div>
+              <span className="time-label" aria-live="polite">{d[moment]}</span>
+            </div>
+            <a href="#welcome" className="explore" aria-label={d.scroll}><span>{d.scroll}</span><i /></a>
+            <button type="button" className="photos" onClick={() => setViewer(0)} aria-label={d.view}>
+              <span className="prints"><img src="/media/hotel/gallery-pool-edge.jpg" alt="" /><img src="/media/hotel/gallery-pool-lounge.jpg" alt="" /></span>
+              <span>{d.view}</span>
+            </button>
+          </div>
         </section>
+
+        <section className="welcome" id="welcome">
+          <figure className="postcard left"><img loading="lazy" src="/media/hotel/gallery-pool-edge.jpg" alt="" /></figure>
+          <div className="hello">
+            <div className="keyspace"><canvas id="key" width="540" height="624" aria-hidden="true" /></div>
+            <p className="eyebrow">{d.since}</p>
+            <Heading wrap>{d.welcome}</Heading>
+            <p className="text">{d.intro}</p>
+            <a className="line" href="#stay">{d.choose}</a>
+          </div>
+          <figure className="postcard right"><img loading="lazy" src="/media/hotel/welcome-detail.jpg" alt="" /></figure>
+        </section>
+
+        <Stays lang={lang} open={setViewer} onEnquire={selectStay} />
+        <PoolStory lang={lang} />
+        <Gallery lang={lang} open={setViewer} />
+        <section id="location" className="location padded">
+          <div className="place">
+            <p className="eyebrow">{t.nav.location}</p>
+            <Heading>{d.village}</Heading>
+            <p className="text">{d.villageText}</p>
+            <dl>{t.location.distances.map(([place, distance]) => <div key={place}><dt>{place}</dt><dd>{distance}</dd></div>)}</dl>
+            <a className="pill dark" href={mapUrl} target="_blank" rel="noreferrer"><Icon name="pin" />{d.map}</a>
+          </div>
+          <div className="location-photo"><img loading="lazy" src="/media/hotel/hero-hotel.jpg" alt="Luis Pool, Mastichari" /></div>
+        </section>
+        <section className="info padded">
+          <Heading>{d.know}</Heading>
+          <div>
+            {d.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p className="text">{a}</p></details>)}
+            <details><summary>{t.amenities.eyebrow}</summary>
+              <ul className="amenities">{t.amenities.items.map(item => <li key={item}>{item}</li>)}</ul>
+            </details>
+          </div>
+        </section>
+        <Availability lang={lang} preferred={preferred} />
       </main>
-
       <footer>
-        <a className="brand footer-brand" href="#top"><span className="brand-mark">LP</span><span><strong>Luis Pool</strong><small>Mastichari · Kos</small></span></a>
-        <p>{t.footer}</p>
-        <div><a href="mailto:info@luispool.gr">info@luispool.gr</a><a href={mapUrl} target="_blank" rel="noreferrer">Google Maps ↗</a></div>
-        <small>© {new Date().getFullYear()} Luis Pool Mastichari</small>
-      </footer>
-
-      <a className="mobile-book" href="#contact">{t.common.availability}<span aria-hidden="true">→</span></a>
-
-      {lightbox !== null && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={galleryImages[lightbox].alt}>
-          <button className="lightbox-close" type="button" onClick={() => setLightbox(null)} aria-label={t.gallery.close}>×</button>
-          <button className="lightbox-arrow previous" type="button" onClick={(event) => { event.stopPropagation(); setLightbox((lightbox - 1 + galleryImages.length) % galleryImages.length); }} aria-label={t.gallery.previous}>←</button>
-          <figure><img src={galleryImages[lightbox].src} alt={galleryImages[lightbox].alt} /><figcaption>{galleryImages[lightbox].alt}</figcaption></figure>
-          <button className="lightbox-arrow next" type="button" onClick={(event) => { event.stopPropagation(); setLightbox((lightbox + 1) % galleryImages.length); }} aria-label={t.gallery.next}>→</button>
+        <Heading>{d.end}</Heading>
+        <div className="footer-links">
+          <a href="mailto:info@luispool.gr">info@luispool.gr</a>
+          <a href={mapUrl} target="_blank" rel="noreferrer">Google Maps</a>
+          <a href="https://houses.luispoolmastichari.com/" target="_blank" rel="noreferrer">{t.nav.houses}</a>
+          <a href={lang === "it" ? "/menu/italian" : "/menu"}>{t.nav.menu}</a>
+          <a href="#contact">{t.common.availability}</a>
         </div>
-      )}
+        <div className="credit"><span>© {new Date().getFullYear()} Luis Pool &amp; Family</span>
+          <span>Mastichari · Kos</span><a href="#top">{d.top}</a>
+        </div>
+      </footer>
+      {viewer !== null && <Viewer lang={lang} initial={viewer} close={() => setViewer(null)} />}
     </div>
   );
 }
