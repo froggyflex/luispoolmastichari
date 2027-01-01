@@ -1,5 +1,6 @@
-import { useSyncExternalStore, type RefObject } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent, type RefObject } from "react";
 import { copy, type Language } from "../content";
+import { deliveryCopy, emailDraft, emailText, hotelEmail, sendEnquiry, subject } from "../enquiry";
 import { Icon } from "./Icons";
 
 // FormSubmit navigates back to /{lang}?sent=1#contact after a native POST.
@@ -19,19 +20,66 @@ export default function Availability({ lang, preferred }: {
 }) {
   const t = copy[lang];
   const sent = useSyncExternalStore(subscribe, hasReceipt, () => false);
+  const labels = deliveryCopy[lang];
+  const [delivery, setDelivery] = useState<"idle" | "pending" | "unknown">("idle");
+  const [backup, setBackup] = useState<"ready" | "copied" | "manual">("ready");
+  const [manualText, setManualText] = useState("");
+  const busy = useRef(false);
+  const recovery = useRef<HTMLDivElement>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
+    const fields = new FormData(event.currentTarget);
+    setDelivery("pending");
+    setBackup("ready");
+    if (await sendEnquiry(fields)) {
+      window.location.assign(`/${lang}?sent=1#contact`);
+      return;
+    }
+    busy.current = false;
+    setDelivery("unknown");
+    requestAnimationFrame(() => recovery.current?.focus());
+  }
+
+  async function useEmail(form: HTMLFormElement, compose: boolean) {
+    if (!form.reportValidity()) return;
+    const body = emailText(new FormData(form), lang);
+    if (compose) {
+      const draft = emailDraft(body);
+      if (draft.length <= 1900) {
+        window.location.href = draft;
+      } else {
+        // Avoid silently truncating long messages in an email client.
+        setManualText(body);
+        setBackup("manual");
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(body);
+      setBackup("copied");
+    } catch {
+      setManualText(body);
+      setBackup("manual");
+    }
+  }
+
   return (
     <section id="contact" className="contact-section padded">
       <div className="contact-intro">
         <Icon name="mark" className="footer-mark" />
         <p className="eyebrow">{t.contact.eyebrow}</p>
         <h2>{t.contact.title}</h2>
-        {sent && <p className="form-status" role="status">{t.contact.success}</p>}
+        {sent && delivery === "idle" && <p className="form-status" role="status">{t.contact.success}</p>}
         <p className="text">{t.contact.body}</p>
         <a className="line" href="mailto:info@luispool.gr">info@luispool.gr</a>
         <p className="signature">{t.story.signature}</p>
       </div>
-      <form className="contact-form" action="https://formsubmit.co/info@luispool.gr" method="POST">
-        <input type="hidden" name="_subject" value="Luis Pool website availability request" />
+      <form className="contact-form" action={`https://formsubmit.co/${hotelEmail}`} method="POST"
+        onSubmit={submit} onInput={() => setBackup("ready")}>
+        <input type="hidden" name="_subject" value={subject} />
         <input type="hidden" name="_template" value="table" />
         <input type="hidden" name="_captcha" value="false" />
         <input type="hidden" name="_url" value={`https://luispoolmastichari.com/${lang}#contact`} />
@@ -49,7 +97,22 @@ export default function Availability({ lang, preferred }: {
           <label className="full"><span>{t.contact.fields.message}</span><textarea name="message" rows={5} placeholder={t.contact.placeholder} /></label>
         </div>
         <label className="consent"><input type="checkbox" name="privacy_consent" value="yes" required /><span>{t.contact.fields.consent}</span></label>
-        <button className="pill dark submit-button" type="submit">{t.contact.send}</button>
+        <button className="pill dark submit-button" type="submit" disabled={delivery === "pending"}>
+          {delivery === "pending" ? labels.sending : t.contact.send}
+        </button>
+        {delivery === "unknown" && (
+          <div className="enquiry-backup" tabIndex={-1} ref={recovery}>
+            <strong role="alert">{labels.problem}</strong>
+            <p>{labels.help} <a href={`mailto:${hotelEmail}`}>{hotelEmail}</a>.</p>
+            <div className="backup-actions">
+              <button type="button" className="pill dark" onClick={e => useEmail(e.currentTarget.form!, true)}>{labels.draft}</button>
+              <button type="button" className="line" onClick={e => useEmail(e.currentTarget.form!, false)}>
+                <span aria-live="polite">{backup === "copied" ? labels.copied : labels.copy}</span>
+              </button>
+            </div>
+            {backup === "manual" && <label>{labels.manual}<textarea readOnly value={manualText} onFocus={e => e.currentTarget.select()} /></label>}
+          </div>
+        )}
         <p className="email-alternative">{t.contact.alternative} <a href="mailto:info@luispool.gr">info@luispool.gr</a></p>
       </form>
     </section>

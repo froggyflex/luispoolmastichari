@@ -12,6 +12,58 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { default: HotelSite } = await vite.ssrLoadModule("/app/components/HotelSite.tsx");
+const { emailDraft, emailText, sendEnquiry } = await vite.ssrLoadModule("/app/enquiry.ts");
+
+test("the enhanced form only accepts an explicit provider confirmation", async () => {
+  const fields = new FormData();
+  fields.set("email", "guest@example.com");
+  for (const success of [true, "true", false, "false", null]) {
+    let calls = 0;
+    const accepted = await sendEnquiry(fields, async (url, init) => {
+      calls++;
+      assert.equal(url, "https://formsubmit.co/ajax/info@luispool.gr");
+      assert.equal(init.method, "POST");
+      assert.equal(init.body, fields);
+      assert.equal(init.redirect, "error");
+      return Response.json({ success });
+    });
+    assert.equal(calls, 1);
+    assert.equal(accepted, success === true || success === "true");
+  }
+});
+
+test("provider outages and unexpected replies never trigger automatic resubmission", async () => {
+  for (const result of [
+    () => { throw new TypeError("DNS failure"); },
+    () => { throw new DOMException("Timed out", "AbortError"); },
+    () => new Response("Not available", { status: 503 }),
+    () => new Response("<html>Activate your account</html>"),
+  ]) {
+    let calls = 0;
+    const accepted = await sendEnquiry(new FormData(), async () => { calls++; return result(); });
+    assert.equal(accepted, false);
+    assert.equal(calls, 1);
+  }
+});
+
+test("the email draft keeps guest details in the message and excludes hidden fields", () => {
+  const fields = new FormData();
+  fields.set("name", "Luca & Sofia");
+  fields.set("preferred_stay", "Luis Pool Houses");
+  fields.set("message", "Room #2?\n&bcc=other@example.com");
+  fields.set("_next", "private-redirect");
+  for (const lang of ["en", "it", "de"]) {
+    const draft = new URL(emailDraft(emailText(fields, lang)));
+    assert.equal(draft.protocol, "mailto:");
+    assert.equal(draft.pathname, "info@luispool.gr");
+    assert.deepEqual([...draft.searchParams.keys()], ["subject", "body"]);
+    const body = draft.searchParams.get("body");
+    assert.ok(body.includes("Luca & Sofia"));
+    assert.ok(body.includes("Luis Pool Houses"));
+    assert.ok(body.includes(fields.get("message")));
+    assert.ok(!body.includes("private-redirect"));
+  }
+});
 
 for (const lang of ["en", "it", "de"]) {
   test(`${lang} keeps the hotel's contact details and request fields`, () => {

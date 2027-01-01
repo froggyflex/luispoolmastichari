@@ -16,7 +16,9 @@ Website-ready copies are in `public/media`. Original photographs remain in `imag
 
 ## Contact form
 
-Availability requests are sent to `info@luispool.gr` through FormSubmit. The first real submission triggers a one-time activation message to that inbox; the recipient must click the activation link before FormSubmit begins delivering enquiries.
+Availability requests go to `info@luispool.gr` through FormSubmit. Check that the inbox has completed FormSubmit activation before launch.
+
+The enhanced form waits up to 15 seconds for a positive JSON response. If the service is unreachable or the result is uncertain, it keeps the fields on screen and offers to open an email draft or copy the request. Guests still need to send that email. The page never retries a request automatically. Without JavaScript the native FormSubmit POST and direct email links remain available.
 
 Run `node --test tests/contact.test.mjs` to check the rendered form, redirects and contact links in all three languages. This test runs offline and does not send an enquiry. To preview the confirmation message, append `?sent=1#contact` to a language URL.
 

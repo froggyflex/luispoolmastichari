@@ -692,6 +692,14 @@ body:has(.island dialog[open]) { overflow: hidden; }
 .island .consent { display: flex; align-items: flex-start; gap: .75rem; font-size: .94rem; line-height: 1.47; margin: 1.35rem 0; cursor: pointer }
 .island .consent input { width: 1.22rem; height: 1.22rem; accent-color: var(--ink); flex: none; margin-top: 1px }
 .island .submit-button { width: 100%; white-space: normal; text-align: center; padding: 1rem }
+.island .submit-button:disabled { opacity: .7; cursor: progress }
+.island .enquiry-backup { margin-top: 1rem; padding: 1.15rem; background: #f6e8d4; border-left: 4px solid #aa5a2c; scroll-margin-block: 1.5rem }
+.island .enquiry-backup p { margin: .55rem 0 1.1rem; overflow-wrap: anywhere }
+.island .enquiry-backup a { text-decoration: underline }
+.island .backup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem }
+.island .backup-actions .pill { white-space: normal; padding: .7rem 1rem; min-height: 44px }
+.island .enquiry-backup label { display: grid; gap: .45rem; margin-top: 1rem }
+.island .enquiry-backup textarea { background: white; min-width: 0; width: 100%; min-height: 9rem; padding: .6rem }
 .island .form-status { background: #e8f3d9; color: #13443b; padding: 1.3rem; margin: 1.5rem 0; border-left: 4px solid #e6b35c }
 .island .email-alternative { font-size: .935rem; text-align: center; margin-top: 1.2rem }
 .island .email-alternative a { text-decoration: underline; text-underline-offset: 3px }
